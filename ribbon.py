@@ -15,7 +15,7 @@ chance (each link's night shifted against the others); (2) of those, the largest
 that share one shape, either as they are or played backwards; (3) a pass followed by
 its mirror image is a trip out and back.
 
-It says when, and whether it is the same movement again. It does not say who, why or
+It says when, and whether it is the same movement again. It does not say who, why, or
 where: a path also stirs when someone moves beside it, not only across it.
 
 Needs: numpy scipy pillow opencv-python-headless
@@ -47,7 +47,7 @@ def load(path):
                 continue
             t.append(a); l.append(b); s.append(c)
     if not t:
-        sys.exit(f"{path}: no rows with host_s, link and score")
+        sys.exit(f"{path}: no rows with host_s, link, and score")
     t0 = int(min(t)); n = int(max(t)) - t0 + 1; links = sorted(set(l)); at = {k: i for i, k in enumerate(links)}
     G = np.full((len(links), n), np.nan)
     for a, b, c in zip(t, l, s):

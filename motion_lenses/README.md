@@ -30,7 +30,7 @@ whether more than one lens saw it, and pieces of one thing joined.
 
 ## Writing a lens
 
-Copy `_example.py` to a new file, rename it and edit. The contract:
+Copy `_example.py` to a new file, rename it, and edit. The contract:
 
 ```python
 NAME = "my_lens"               # used by --motion-lens my_lens

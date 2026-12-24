@@ -16,9 +16,9 @@ video ─────┘    (motion only)         ├──► recurrence plots 
 ## Try it in your browser
 
 **[unixabg.github.io/imgaudio](https://unixabg.github.io/imgaudio/)** runs the
-same `imgaudio.py`, `notate.py` and lenses in the browser, on phones too, with
+same `imgaudio.py`, `notate.py`, and lenses in the browser, on phones too, with
 nothing to install and nothing uploaded. Start from a photo or from any
-recording; choose a lens, a tuning (including the seven Babylonian ones) and an
+recording; choose a lens, a tuning (including the seven Babylonian ones), and an
 instrument; hear the result, see the picture read back out of it, and save the
 WAV and MIDI. See [The web page](#the-web-page) for building and deploying it.
 
@@ -44,7 +44,7 @@ directly: `~/imgaudio/.venv/bin/python3 imgaudio.py ...`. To update later:
 imgaudio.py              image ↔ audio, with lens support
 notate.py                audio → musical notes + MIDI, in any tuning and instrument
 motion.py                video → sound of only what moves
-ribbon.py                a night of Wi-Fi sensing → its repeated trips, as picture, sound and video
+ribbon.py                a night of Wi-Fi sensing → its repeated trips, as picture, sound, and video
 anomaly.py               recurrence plots + anomaly ranking
 render.py                runs the pipeline from a TOML recipe
 lenses/                  edges, fractal, phyllotaxis, reveal, spectral, _example
@@ -93,7 +93,7 @@ means the audio is too self-similar at that resolution, so drop to
 ### Reading it with rulers
 
 `--annotate` also writes `look.annotated.png`: the same picture, enlarged, with
-seconds along the bottom, Hz on the left and note names on the right (every C,
+seconds along the bottom, Hz on the left, and note names on the right (every C,
 plus A4). With `--palette octave` it adds a key of the twelve note colours.
 
 ```bash
@@ -139,7 +139,7 @@ start s   lasts s  note   Hz        cents
 It reads the sound itself with longer windows than the picture uses, so its
 pitches are good to a few cents even low down, where the picture's bands are a
 semitone wide. On 63 synthesized clips across all seven instruments (melodies,
-fifths and chords) it found 94% of the notes, named the first note right in 62
+fifths, and chords) it found 94% of the notes, named the first note right in 62
 of 63, and its pitches were within 3 cents of the truth 95% of the time. Extra
 notes it lists are mostly overtones or a ringing note counted twice. It is
 weakest on the piano's low chords, on two notes an octave apart that start
@@ -149,13 +149,13 @@ which its noise figure warns about.
 In a blind round, fresh readers (language models, two per condition) judged 12
 new clips. They named the first note exactly 24 of 24 times from the text, 20 of
 24 from the picture with rulers, and 24 of 24 when given both. All of the first
-four notes right: 22, 16 and 23 of 24. The two text misses were one faint false
+four notes right: 22, 16, and 23 of 24. The two text misses were one faint false
 note a semitone below a real one (since removed). Readers given both mostly
 read only the text. The text cost each reader about 1,500 fewer tokens per clip
 than the picture, and took seconds rather than minutes to read.
 
 The motion summaries were tested the same way: 12 generated scenes (0 to 2
-swaying things anywhere, camera still, shaken or bumped), text only, three fresh
+swaying things anywhere, camera still, shaken, or bumped), text only, three fresh
 readers, key kept off disk. All three gave identical answers. Camera state 12 of
 12 (every bump time within 0.1 s), how many things 11 of 12, things found 12 of
 13, left-to-right third 12 of 12, swings per second 12 of 12 (within 0.02),
@@ -182,7 +182,7 @@ python3 motion.py read wind.mp4 both.wav --motion-lens euler,rhythm
 ### Hidden in plain sight
 
 The lenses above read what visibly moves. `hidden` looks for what does not
-show: a patch of the picture whose brightness, colour, position or texture
+show: a patch of the picture whose brightness, colour, position, or texture
 rises and falls more regularly than chance, however faintly. It searches six
 channels a generic camera records (brightness; blue-yellow and red-green apart
 from brightness; sideways and up-down shifts far below a pixel; texture), for
@@ -211,7 +211,7 @@ python3 motion.py listen clip.mp4 dial.wav --tune 1.7 --channel shift-up-down --
 
 To see which faint rhythms keep coming back, read a folder of segments and
 tally them. A rhythm in every segment, whatever the weather and the light, is
-most likely the camera's own habit; one that comes and goes with wind, sun or
+most likely the camera's own habit; one that comes and goes with wind, sun, or
 time of day belongs to the world. A full five-minute segment takes about a
 minute and 1.5 GB of memory.
 
@@ -229,7 +229,7 @@ notice) planted at a random spot and rate, the key written to a file neither
 judge opened until both had answered. The owner, listening to the tuned sweep,
 picked the right copy, the right rate setting, and low in the picture. Claude,
 reading the numbers and sealing the answer with a hash before the listening,
-named the copy, the place (lower left) and the rate (1.72 a second) exactly.
+named the copy, the place (lower left), and the rate (1.72 a second) exactly.
 The rhythm lens saw nothing, and a first listening design, loud where the
 picture changes most, buried the flicker under the wind; loudness by how
 regular a patch is made it audible. One round, so far.
@@ -253,9 +253,9 @@ before taking any finding as the world's:
 
 | habit | how it shows in a report | how the report handles it |
 |---|---|---|
-| fresh picture | the whole picture faintly lifted at one rate and all its multiples, e.g. every 4 s: the camera writing a full new picture (a keyframe) | named as a comb; finds at a multiple, a half or a third of its rate say "probably the camera's" |
+| fresh picture | the whole picture faintly lifted at one rate and all its multiples, e.g. every 4 s: the camera writing a full new picture (a keyframe) | named as a comb; finds at a multiple, a half, or a third of its rate say "probably the camera's" |
 | uneven frame timing | frames 0.13 and 0.17 s apart in a pattern that repeats once a second; real motion is copied faintly to rates mirrored about it | mirrored pairs in the same place are listed last as probably the camera's |
-| printed clock | brightness, shift and texture rhythms at 0.2 to 0.6 a second in one corner | found from its digits flipping once a second; listed last as the clock, never voiced |
+| printed clock | brightness, shift, and texture rhythms at 0.2 to 0.6 a second in one corner | found from its digits flipping once a second; listed last as the clock, never voiced |
 | compression breathing | a slow rhythm (every 12 to 13 s here) in many places and channels, its speed changing a little from segment to segment; in some segments the whole picture rises and falls with it, and so does the number of bytes the camera spends per frame | not yet labelled: recognise it by those signs. Likely the encoder keeping its bit rate on target |
 | mount sway or stabilisation | a slow shift (every 10 s here) in which the whole picture moves together | not yet labelled: a shift the whole picture shares is the camera moving |
 | night mode | colour channels empty | said in the report; colour is left out |
@@ -290,7 +290,7 @@ since those pitches can't be represented and would fold back down as noise. The
 full range is slower; trim to the part you care about first.
 
 When something is buried under louder sound, `--lens reveal` compares each pitch
-with its own usual behaviour instead of with the whole clip. Hum, drones and
+with its own usual behaviour instead of with the whole clip. Hum, drones, and
 steady noise fade; anything rare for its pitch lights up, however quiet:
 
 ```bash
@@ -333,7 +333,7 @@ leaf or the same bit of wall, and what changes there is the reading. Physicists
 call this the *Eulerian* view, after Leonhard Euler: stand still and watch the
 river flow past one spot. It is also the view of the MIT work this builds on
 (Eulerian video magnification, 2012; the visual microphone, 2014). Use a camera
-on a wall, a pole or a tripod. A small bump or a gentle sway is tolerated:
+on a wall, a pole, or a tripod. A small bump or a gentle sway is tolerated:
 `euler` notices a jolted camera and leaves those moments out, and a rhythm the
 whole picture shares is named as the camera's. A camera that travels, in a
 vehicle or in a hand, is a different case: each patch then shows the scenery
@@ -403,7 +403,7 @@ Leonhard Euler's rotation theorem (1775): however a rigid body is moved about a
 fixed point, the result is one turn about one axis. One camera sees the flat
 version, a pivot in the picture and an angle. For each mover it reports where
 it is, where it pivots, how much a turn explains its motion compared with a
-slide, how far it swings, its rhythm and when it was busiest. If most of the
+slide, how far it swings, its rhythm, and when it was busiest. If most of the
 picture moves together for much of the clip it says the camera moved and takes
 that away first; if the whole picture only jumps now and then (a bump, a gust
 shaking the mount), it names those moments and leaves them out.
@@ -462,7 +462,7 @@ R=~/tw-data/runs/2026-01-31_0000        # one run
 python3 ribbon.py $R/links/board_score.csv --boards $R/boards.csv --out out/ribbon
 ```
 
-It writes `ribbon.txt` (times and match scores), `ribbon.png`, `ribbon.wav` and
+It writes `ribbon.txt` (times and match scores), `ribbon.png`, `ribbon.wav`, and
 `ribbon.mp4`. The sound is made by `imgaudio.py`: each radio path is a pitch, in
 the order the paths stir, so a trip out runs one way through the notes and the
 trip back runs the other. `--no-video` stops after the picture.
@@ -481,7 +481,7 @@ quiet stretches of the same night.
 
 What it can't tell you:
 
-- **Not who, why or where.** A path also stirs when someone moves beside it, not
+- **Not who, why, or where.** A path also stirs when someone moves beside it, not
   only when they cross it. `--boards` places the boards on the map; it does not
   locate the movement.
 - **Not proof.** It was tuned on two seven-hour nights from one set of four
@@ -572,10 +572,10 @@ near 790 THz. Each row's pitch is raised by whole octaves until it lands in
 that octave of light, and takes its place in rainbow order. A note has the same
 colour in every octave and in every recording; brightness is still loudness.
 The twelve notes are spaced evenly around the colour wheel rather than at their
-true wavelength colours, which would put F#, G and G# in one red.
+true wavelength colours, which would put F#, G, and G# in one red.
 
 A sidecar still wins when `--color` finds one. The palette only means pitch
-while rows are pitches, so it suits `raw`, `edges`, `fractal` and `reveal`; `spectral`
+while rows are pitches, so it suits `raw`, `edges`, `fractal`, and `reveal`; `spectral`
 and `phyllotaxis` rearrange the picture. Encode reads brightness, so re-encode
 the grey picture rather than the coloured one.
 
@@ -589,7 +589,7 @@ no number base at all.
 
 **`--base 60`** is just intonation: every degree is a small whole-number ratio
 to the root. A fifth is 3/2, a fourth 4/3, a whole tone 9/8. Because 60 divides
-by 2, 3 and 5, any ratio built from those primes terminates *exactly* in
+by 2, 3, and 5, any ratio built from those primes terminates *exactly* in
 sexagesimal (3/2 = 1;30, 4/3 = 1;20, 9/8 = 1;07,30, and the pure third
 5/4 = 1;15). Mesopotamian tuning was built from cycles of fifths and fourths, so
 a scribe could have written every one of its ratios exactly; whether base 60
@@ -670,7 +670,7 @@ recipe:
 | `harp` | a plucked string: a finger a third of the way along it, long-ringing in the bass, through a soundboard | 46 harp |
 | `pad` | slow swell, three detuned voices, held | 89 pad |
 | `lyre` | the *sammûm* of the Hurrian hymns and the Lyres of Ur: gut strings struck with a plectrum near the bridge, bright and short-lived, over a small wooden box | 107 koto |
-| `reed` | the *embūbum*, reed pipe, like the silver pipes of Ur: a blown double reed whose pitch settles from slightly flat, with growing vibrato, a breath waver and breath noise | 111 shanai |
+| `reed` | the *embūbum*, reed pipe, like the silver pipes of Ur: a blown double reed whose pitch settles from slightly flat, with growing vibrato, a breath waver, and breath noise | 111 shanai |
 
 The plucked strings are a loop one vibration long that feeds back on itself,
 losing a little energy each trip (more for the upper partials), started from
@@ -1051,7 +1051,7 @@ using.
 | `--color-width` | 32 | chroma sidecar width; 8–32 all look reasonable |
 | `--palette` | grey | decode only: `octave` colours each pitch, shared by every sound |
 | `--freq-scale` | log | `linear` spaces rows evenly in Hz, as most spectrogram tools draw; encode and decode must match |
-| `--annotate` | off | decode only: also write `NAME.annotated.png` with seconds, Hz and note-name rulers |
+| `--annotate` | off | decode only: also write `NAME.annotated.png` with seconds, Hz, and note-name rulers |
 | `--annotate-text` | off | decode only: also write `NAME.annotated.txt`, the notes in plain text (start, name, Hz, cents) and a line on the sound's character |
 | `--lossless` | off | byte-exact archive; audio is harsh noise |
 | `--no-normalize` | off | needed for clean diffs |
@@ -1084,11 +1084,11 @@ using.
 | `--floor` | 0.03 | brightness change that counts as motion; raise for noisy video |
 | `--width` / `--slot` | 48 / 1.0 | frames mode: columns and seconds per moving step |
 | `--mux` | — | profile and read modes: write the clip with this sound as its soundtrack |
-| `--annotate` | off | profile and frames modes: also write NAME.annotated.png with seconds, height in the frame and skipped frames |
+| `--annotate` | off | profile and frames modes: also write NAME.annotated.png with seconds, height in the frame, and skipped frames |
 | `--motion-lens` | euler | read mode: which motion lens reads the motion |
 | `--motion-params` | — | read mode: key=value settings for the motion lens |
 | `--sound` | glide | read mode: `glide` (pitch follows each track) or `notes` (a note at each turn) |
-| `--voice` / `--scale` / `--root` | harp / nid_qablim / 220 | read mode, notes: instrument, scale and first note |
+| `--voice` / `--scale` / `--root` | harp / nid_qablim / 220 | read mode, notes: instrument, scale, and first note |
 | `--read-width` | 320 | read and listen modes: frame width read at |
 | `--channel` | brightness | listen mode: brightness, blue-yellow, red-green, shift-across, shift-up-down, texture |
 | `--tune` / `--sweep` / `--rates` | 1.0 / off / — | listen mode: one rate, or each of several in turn |
@@ -1192,7 +1192,7 @@ Auto-discovered, no registration. Two rules learned the hard way:
 ## The web page
 
 `web/` is the browser version. It runs the repository's own `imgaudio.py`,
-`notate.py` and `lenses/` unchanged, in Python compiled to WebAssembly
+`notate.py`, and `lenses/` unchanged, in Python compiled to WebAssembly
 (Pyodide), inside a background worker. There is no server: GitHub Pages serves
 static files, and everything runs on the visitor's device.
 
@@ -1224,14 +1224,14 @@ setup is Settings → Pages → Source: GitHub Actions.
 **Versions.** `VERSION` holds the release number and is bumped by hand
 (`echo 0.7.0 > VERSION`). The build adds the commit and date, marking a build
 from uncommitted changes `-dirty`, and the footer shows all three. Its "Report a
-problem" link opens a GitHub issue pre-filled with the version, the browser and
+problem" link opens a GitHub issue pre-filled with the version, the browser, and
 the last error.
 
 ## Gotchas
 
 - `--lossless` ignores lenses, colour, and all spectrogram parameters. It's a
   byte copy — the original file already has its colour.
-- Encode and decode must use the same `--rows`, `--cols`, `--f-lo`, `--f-hi` and
+- Encode and decode must use the same `--rows`, `--cols`, `--f-lo`, `--f-hi`, and
   `--freq-scale`.
 - A lens during encode means the round-trip reconstructs what the lens *saw*,
   not the original. That's the point, but it surprises you the first time.

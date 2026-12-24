@@ -451,82 +451,23 @@ To write your own, copy `motion_lenses/_example.py`; see
 
 ## From a night of radio
 
-The tools in `csi/` need recordings from two-witnesses (CSI, or channel state
-information, is how each Wi-Fi path looked at each moment). Nothing else in
-imgaudio depends on them. Run them from the top of the repository.
-
 [two-witnesses](https://github.com/unixabg/two-witnesses) records how movement
-stirs the Wi-Fi paths between small radio boards. `csi/ribbon.py` reads one of its
-nights, finds the trips that went out and came back, and shows them.
+stirs the Wi-Fi paths between small radio boards. The tools in `csi/` turn those
+recordings into pictures, sound, and video:
 
 ```bash
 R=~/tw-data/runs/2026-01-31_0000        # one run
+
+# trips that went out and came back
 python3 csi/ribbon.py $R/links/board_score.csv --boards $R/boards.csv --out out/ribbon
-```
 
-It writes `ribbon.txt` (times and match scores), `ribbon.png`, `ribbon.wav`, and
-`ribbon.mp4`. The sound is made by `imgaudio.py`: each radio path is a pitch, in
-the order the paths stir, so a trip out runs one way through the notes and the
-trip back runs the other. `--no-video` stops after the picture.
-
-How it works:
-
-1. **Moments.** Every link's night is shifted against the others 200 times, to
-   learn how often links stir together by luck. Only moments beyond that count.
-2. **Shape.** Among those, it takes the largest group that share one shape,
-   either as they are or played backwards.
-3. **Trips.** A pass followed by its mirror image is a trip out and back.
-4. **The ribbon.** The returns are run backwards and all passes averaged.
-
-It also reports how unusual the 12-30 seconds before each return were, against
-quiet stretches of the same night.
-
-What it can't tell you:
-
-- **Not who, why, or where.** A path also stirs when someone moves beside it, not
-  only when they cross it. `--boards` places the boards on the map; it does not
-  locate the movement.
-- **Not proof.** It was tuned on two seven-hour nights from one set of four
-  boards, finding three trips in each, and none when a night's links were
-  shifted apart. The shape is rebuilt for every night, so it is for exploring:
-  to test an idea, fix the shape and the limits first, then open a new night.
-- **Nothing if a trip happens once.** It needs the same movement out and back.
-
-The output shows when people in a building were up and moving. Keep it out of
-git; `out/` already is.
-
-### Every subcarrier
-
-The board scores boil each radio path down to one number a second.
-`csi/subcarriers.py` goes back to the raw recording and draws all of it: one row
-per subcarrier, and time from left to right.
-
-```bash
+# every subcarrier of every path, for a couple of minutes
 python3 csi/subcarriers.py $R --from 09:00 --to 09:02 --out out/sub
-python3 imgaudio.py --no-normalize encode out/sub/2-5.png 2-5.wav
 ```
 
-| file | what it shows |
-|---|---|
-| `raw.png` | strength as recorded; mostly each subcarrier's own steady level |
-| `change.png` | how far each one moved from its usual level, in times its own jitter |
-| `2-5.png`, and so on | the change on one path, unlabelled, ready for `imgaudio.py` |
-| `info.txt` | packets a second, subcarriers, and gaps |
-
-Choose a stretch that is mostly still, because "usual" is learned from it. A
-minute or two either side of a movement works well.
-
-How to read it:
-
-- **Grey columns are missing data**, not movement. The sound pictures bridge
-  them, since a lens like `edges` would otherwise find two edges in every gap.
-- **A path that is heard faintly can look dark** while someone walks by, or
-  flick between black and full brightness. Its strengths are stored as small
-  whole numbers, and changes under one step are not shown.
-- **Trust the pictures over the sound for detail.** Played from 80 Hz, nearly
-  200 rows are too close together at the low end to tell apart, and turning the
-  sound back into a picture adds curved fringes, even from a picture where
-  nothing moves.
+See [csi/README.md](csi/README.md) for how they work, how to read the pictures,
+recipes for listening, every option, and what they can't tell you. Nothing else
+in imgaudio depends on them.
 
 ## Lenses
 
@@ -1129,28 +1070,7 @@ using.
 | `--tune` / `--sweep` / `--rates` | 1.0 / off / — | listen mode: one rate, or each of several in turn |
 | `--quiet` / `--width-tune` / `--gain` / `--speed` | 0.25 / 0.15 / 0 / 4 | listen mode dials |
 
-**csi/ribbon.py**
-
-| flag | default | effect |
-|---|---|---|
-| `--boards` | — | the run's `boards.csv`, to draw the boards to scale; without it, a plain diagram |
-| `--out` | ribbon-out | output directory |
-| `--no-video` | off | only the times and the picture |
-| `--match` | 0.55 | how alike two passes must be, 0-1 |
-| `--longest` | 900 | longest wait between out and back, seconds |
-| `--max-trips` | 4 | show at most this many, best matches first |
-| `--tz` | this computer's | time zone, e.g. `America/Chicago` |
-| `--imgaudio` | the one in the folder above | path to `imgaudio.py`; without it the video is silent |
-
-**csi/subcarriers.py**
-
-| flag | default | effect |
-|---|---|---|
-| `--from` / `--to` | required | clock times, HH:MM or HH:MM:SS |
-| `--links` | all | only these, e.g. `2-5,5-2` |
-| `--out` | out/subcarriers | output directory |
-| `--full` | 8 | how many times its usual jitter is full brightness |
-| `--tz` | this computer's | time zone, e.g. `America/Chicago` |
+**csi/ribbon.py** and **csi/subcarriers.py**: see [csi/README.md](csi/README.md#options).
 
 **anomaly.py**
 

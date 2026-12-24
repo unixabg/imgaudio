@@ -31,7 +31,7 @@ git clone https://github.com/unixabg/imgaudio.git ~/imgaudio
 cd ~/imgaudio
 python3 -m venv .venv
 source .venv/bin/activate
-pip install numpy scipy Pillow matplotlib
+pip install numpy scipy Pillow matplotlib opencv-python-headless
 ```
 
 Activate with `source .venv/bin/activate` each session, or call the venv python
@@ -45,6 +45,7 @@ imgaudio.py              image ↔ audio, with lens support
 notate.py                audio → musical notes + MIDI, in any tuning and instrument
 motion.py                video → sound of only what moves
 ribbon.py                a night of Wi-Fi sensing → its repeated trips, as picture, sound, and video
+subcarriers.py           every subcarrier of every radio path, as pictures
 anomaly.py               recurrence plots + anomaly ranking
 render.py                runs the pipeline from a TOML recipe
 lenses/                  edges, fractal, phyllotaxis, reveal, spectral, _example
@@ -456,8 +457,6 @@ stirs the Wi-Fi paths between small radio boards. `ribbon.py` reads one of its
 nights, finds the trips that went out and came back, and shows them.
 
 ```bash
-pip install opencv-python-headless      # once, in the same venv
-
 R=~/tw-data/runs/2026-01-31_0000        # one run
 python3 ribbon.py $R/links/board_score.csv --boards $R/boards.csv --out out/ribbon
 ```
@@ -492,6 +491,39 @@ What it can't tell you:
 
 The output shows when people in a building were up and moving. Keep it out of
 git; `out/` already is.
+
+### Every subcarrier
+
+The board scores boil each radio path down to one number a second.
+`subcarriers.py` goes back to the raw recording and draws all of it: one row
+per subcarrier, and time from left to right.
+
+```bash
+python3 subcarriers.py $R --from 09:00 --to 09:02 --out out/sub
+python3 imgaudio.py --no-normalize encode out/sub/2-5.png 2-5.wav
+```
+
+| file | what it shows |
+|---|---|
+| `raw.png` | strength as recorded; mostly each subcarrier's own steady level |
+| `change.png` | how far each one moved from its usual level, in times its own jitter |
+| `2-5.png`, and so on | the change on one path, unlabelled, ready for `imgaudio.py` |
+| `info.txt` | packets a second, subcarriers, and gaps |
+
+Choose a stretch that is mostly still, because "usual" is learned from it. A
+minute or two either side of a movement works well.
+
+How to read it:
+
+- **Grey columns are missing data**, not movement. The sound pictures bridge
+  them, since a lens like `edges` would otherwise find two edges in every gap.
+- **A path that is heard faintly can look dark** while someone walks by, or
+  flick between black and full brightness. Its strengths are stored as small
+  whole numbers, and changes under one step are not shown.
+- **Trust the pictures over the sound for detail.** Played from 80 Hz, nearly
+  200 rows are too close together at the low end to tell apart, and turning the
+  sound back into a picture adds curved fringes, even from a picture where
+  nothing moves.
 
 ## Lenses
 
@@ -1106,6 +1138,16 @@ using.
 | `--max-trips` | 4 | show at most this many, best matches first |
 | `--tz` | this computer's | time zone, e.g. `America/Chicago` |
 | `--imgaudio` | beside ribbon.py | path to `imgaudio.py`; without it the video is silent |
+
+**subcarriers.py**
+
+| flag | default | effect |
+|---|---|---|
+| `--from` / `--to` | required | clock times, HH:MM or HH:MM:SS |
+| `--links` | all | only these, e.g. `2-5,5-2` |
+| `--out` | out/subcarriers | output directory |
+| `--full` | 8 | how many times its usual jitter is full brightness |
+| `--tz` | this computer's | time zone, e.g. `America/Chicago` |
 
 **anomaly.py**
 

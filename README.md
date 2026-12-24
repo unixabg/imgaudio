@@ -44,6 +44,7 @@ directly: `~/imgaudio/.venv/bin/python3 imgaudio.py ...`. To update later:
 imgaudio.py              image ↔ audio, with lens support
 notate.py                audio → musical notes + MIDI, in any tuning and instrument
 motion.py                video → sound of only what moves
+ribbon.py                a night of Wi-Fi sensing → its repeated trips, as picture, sound and video
 anomaly.py               recurrence plots + anomaly ranking
 render.py                runs the pipeline from a TOML recipe
 lenses/                  edges, fractal, phyllotaxis, reveal, spectral, _example
@@ -447,6 +448,50 @@ python3 motion.py read wind.mp4 rhythm.wav --motion-lens rhythm
 
 To write your own, copy `motion_lenses/_example.py`; see
 `motion_lenses/README.md` for the contract.
+
+## From a night of radio
+
+[two-witnesses](https://github.com/unixabg/two-witnesses) records how movement
+stirs the Wi-Fi paths between small radio boards. `ribbon.py` reads one of its
+nights, finds the trips that went out and came back, and shows them.
+
+```bash
+pip install opencv-python-headless      # once, in the same venv
+
+R=~/tw-data/runs/2026-01-31_0000        # one run
+python3 ribbon.py $R/links/board_score.csv --boards $R/boards.csv --out out/ribbon
+```
+
+It writes `ribbon.txt` (times and match scores), `ribbon.png`, `ribbon.wav` and
+`ribbon.mp4`. The sound is made by `imgaudio.py`: each radio path is a pitch, in
+the order the paths stir, so a trip out runs one way through the notes and the
+trip back runs the other. `--no-video` stops after the picture.
+
+How it works:
+
+1. **Moments.** Every link's night is shifted against the others 200 times, to
+   learn how often links stir together by luck. Only moments beyond that count.
+2. **Shape.** Among those, it takes the largest group that share one shape,
+   either as they are or played backwards.
+3. **Trips.** A pass followed by its mirror image is a trip out and back.
+4. **The ribbon.** The returns are run backwards and all passes averaged.
+
+It also reports how unusual the 12-30 seconds before each return were, against
+quiet stretches of the same night.
+
+What it can't tell you:
+
+- **Not who, why or where.** A path also stirs when someone moves beside it, not
+  only when they cross it. `--boards` places the boards on the map; it does not
+  locate the movement.
+- **Not proof.** It was tuned on two seven-hour nights from one set of four
+  boards, finding three trips in each, and none when a night's links were
+  shifted apart. The shape is rebuilt for every night, so it is for exploring:
+  to test an idea, fix the shape and the limits first, then open a new night.
+- **Nothing if a trip happens once.** It needs the same movement out and back.
+
+The output shows when people in a building were up and moving. Keep it out of
+git; `out/` already is.
 
 ## Lenses
 
@@ -1048,6 +1093,19 @@ using.
 | `--channel` | brightness | listen mode: brightness, blue-yellow, red-green, shift-across, shift-up-down, texture |
 | `--tune` / `--sweep` / `--rates` | 1.0 / off / — | listen mode: one rate, or each of several in turn |
 | `--quiet` / `--width-tune` / `--gain` / `--speed` | 0.25 / 0.15 / 0 / 4 | listen mode dials |
+
+**ribbon.py**
+
+| flag | default | effect |
+|---|---|---|
+| `--boards` | — | the run's `boards.csv`, to draw the boards to scale; without it, a plain diagram |
+| `--out` | ribbon-out | output directory |
+| `--no-video` | off | only the times and the picture |
+| `--match` | 0.55 | how alike two passes must be, 0-1 |
+| `--longest` | 900 | longest wait between out and back, seconds |
+| `--max-trips` | 4 | show at most this many, best matches first |
+| `--tz` | this computer's | time zone, e.g. `America/Chicago` |
+| `--imgaudio` | beside ribbon.py | path to `imgaudio.py`; without it the video is silent |
 
 **anomaly.py**
 

@@ -10,6 +10,7 @@ diff/
 backup/
 renders/
 recordings/
+ribbon-out/
 
 # Generated outputs
 *.wav

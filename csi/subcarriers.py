@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """subcarriers.py - see every subcarrier of every link in a two-witnesses run.
 
-    python3 subcarriers.py RUN --from 09:00 --to 09:02:30 --out out/sub
+    python3 csi/subcarriers.py RUN --from 09:00 --to 09:02:30 --out out/sub
 
 Reads   RUN/links/<link>/csi-*.csv.gz (made when a run ends)
 Writes  raw.png        amplitude as recorded: one row per subcarrier, time left to right

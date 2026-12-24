@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """ribbon.py - find the repeated trips in a two-witnesses night and show them.
 
-    python3 ribbon.py RUN/links/board_score.csv --boards RUN/boards.csv --out night-out
+    python3 csi/ribbon.py RUN/links/board_score.csv --boards RUN/boards.csv --out night-out
 
 Reads   board_score.csv (or .csv.gz): host_s,net_us,link,score, about 1 row a second a link
 Writes  ribbon.txt   the trips found, with times and match scores
@@ -330,7 +330,7 @@ def main():
     clock.tz = tz
     if not a.imgaudio:
         here = os.path.dirname(os.path.abspath(__file__))
-        a.imgaudio = next((p for p in (os.path.join(here, "imgaudio.py"), "imgaudio.py", os.path.expanduser("~/imgaudio/imgaudio.py")) if os.path.exists(p)), None)
+        a.imgaudio = next((p for p in (os.path.join(os.path.dirname(here), "imgaudio.py"), os.path.join(here, "imgaudio.py"), "imgaudio.py", os.path.expanduser("~/imgaudio/imgaudio.py")) if os.path.exists(p)), None)
     links, t0, G = load(a.score); ids = sorted({b for k in links for b in k.split("-")}, key=int); lay = layout(a.boards, ids)
     Z = quiet_units(G); S = gaussian_filter1d(np.clip(Z, -3, 8), 1.2, axis=1); cand, line = moments(Z, np.random.default_rng(1)); fam = family(S, cand, a.match); trips = pair_trips(fam, a.longest)
     os.makedirs(a.out, exist_ok=True); rep = [f"{os.path.basename(a.score)}: {clock(t0)} to {clock(t0 + G.shape[1] - 1)}, {len(links)} links", f"moments when the links stir together: {len(cand)}"]

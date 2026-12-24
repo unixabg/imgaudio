@@ -44,8 +44,6 @@ directly: `~/imgaudio/.venv/bin/python3 imgaudio.py ...`. To update later:
 imgaudio.py              image ↔ audio, with lens support
 notate.py                audio → musical notes + MIDI, in any tuning and instrument
 motion.py                video → sound of only what moves
-ribbon.py                a night of Wi-Fi sensing → its repeated trips, as picture, sound, and video
-subcarriers.py           every subcarrier of every radio path, as pictures
 anomaly.py               recurrence plots + anomaly ranking
 render.py                runs the pipeline from a TOML recipe
 lenses/                  edges, fractal, phyllotaxis, reveal, spectral, _example
@@ -55,6 +53,7 @@ imgaudio-diff-batch.sh   per-frame diffs + change_log.txt
 lens_recursion.sh        feed an image through lenses N times
 knobs.sh                 sweep anomaly.py settings on one file
 examples/                demos, test clips, and ancient music (see Examples)
+csi/                     tools for Wi-Fi sensing data: ribbon.py and subcarriers.py
 web/                     the browser version (see The web page)
 VERSION                  release number shown on the web page
 frames/  out/  renders/  data (gitignored)
@@ -452,13 +451,17 @@ To write your own, copy `motion_lenses/_example.py`; see
 
 ## From a night of radio
 
+The tools in `csi/` need recordings from two-witnesses (CSI, or channel state
+information, is how each Wi-Fi path looked at each moment). Nothing else in
+imgaudio depends on them. Run them from the top of the repository.
+
 [two-witnesses](https://github.com/unixabg/two-witnesses) records how movement
-stirs the Wi-Fi paths between small radio boards. `ribbon.py` reads one of its
+stirs the Wi-Fi paths between small radio boards. `csi/ribbon.py` reads one of its
 nights, finds the trips that went out and came back, and shows them.
 
 ```bash
 R=~/tw-data/runs/2026-01-31_0000        # one run
-python3 ribbon.py $R/links/board_score.csv --boards $R/boards.csv --out out/ribbon
+python3 csi/ribbon.py $R/links/board_score.csv --boards $R/boards.csv --out out/ribbon
 ```
 
 It writes `ribbon.txt` (times and match scores), `ribbon.png`, `ribbon.wav`, and
@@ -495,11 +498,11 @@ git; `out/` already is.
 ### Every subcarrier
 
 The board scores boil each radio path down to one number a second.
-`subcarriers.py` goes back to the raw recording and draws all of it: one row
+`csi/subcarriers.py` goes back to the raw recording and draws all of it: one row
 per subcarrier, and time from left to right.
 
 ```bash
-python3 subcarriers.py $R --from 09:00 --to 09:02 --out out/sub
+python3 csi/subcarriers.py $R --from 09:00 --to 09:02 --out out/sub
 python3 imgaudio.py --no-normalize encode out/sub/2-5.png 2-5.wav
 ```
 
@@ -1126,7 +1129,7 @@ using.
 | `--tune` / `--sweep` / `--rates` | 1.0 / off / — | listen mode: one rate, or each of several in turn |
 | `--quiet` / `--width-tune` / `--gain` / `--speed` | 0.25 / 0.15 / 0 / 4 | listen mode dials |
 
-**ribbon.py**
+**csi/ribbon.py**
 
 | flag | default | effect |
 |---|---|---|
@@ -1137,9 +1140,9 @@ using.
 | `--longest` | 900 | longest wait between out and back, seconds |
 | `--max-trips` | 4 | show at most this many, best matches first |
 | `--tz` | this computer's | time zone, e.g. `America/Chicago` |
-| `--imgaudio` | beside ribbon.py | path to `imgaudio.py`; without it the video is silent |
+| `--imgaudio` | the one in the folder above | path to `imgaudio.py`; without it the video is silent |
 
-**subcarriers.py**
+**csi/subcarriers.py**
 
 | flag | default | effect |
 |---|---|---|

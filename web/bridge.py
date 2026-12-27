@@ -50,6 +50,9 @@ _spectral_py._fft_helper = _fft_helper_wasm
 # pitch still means something. spectral and phyllotaxis rearrange the picture.
 PITCH_LENSES = {"raw", "edges", "fractal", "origin", "reveal"}
 
+# What lenses/origin.py prints when a picture has no steady repeat.
+NO_REPEAT = "origin: no repeat that holds in both halves"
+
 
 # How the page groups and names notate.py's scales. Presentation only: any
 # scale not listed here still appears, under "Other", so nothing goes missing.
@@ -202,6 +205,9 @@ def make(opts_json):
                ["--auto-prep", *grid, "--lens", o["lens"],
                 "--lens-params", lens_params, *color,
                 "encode", f"{WORK}/photo.jpg", f"{WORK}/sound.wav"])
+    if NO_REPEAT in log:                 # a silent sound has no notes to go on with
+        raise RuntimeError("QUIET: The origin lens found nothing that repeats in this photo, so it is "
+                           "silent. Try bricks, tiles, windows or a fence, or another lens.")
     log += _run(imgaudio.main,
                 [*grid, *color, "decode", f"{WORK}/sound.wav", f"{WORK}/picture.png"])
     return log + _music(o, f"{WORK}/sound.wav", grid)

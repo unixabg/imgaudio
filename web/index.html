@@ -428,8 +428,12 @@ worker.onmessage = ({ data }) => {
     refresh();
   } else if (data.type === "error") {
     busy = false; refresh();
+    const quiet = /^RuntimeError: QUIET: (.*)$/m.exec(data.text);      // an answer, not a fault
+    if (quiet) { $("results").hidden = true; status(quiet[1], "ready"); return; }
+    // the reason is on the last "SomeError:" line; what follows it is the program's own output
+    const why = data.text.split("\n").filter((l) => /^\w+(Error|Exit|Exception): /.test(l)).pop();
     status(data.fatal ? data.text + " Check your connection and reload."
-                      : "That didn't work: " + data.text.split("\n").slice(-2).join(" "), "bad");
+                      : "That didn't work: " + (why ? why.replace(/^\w+: /, "") : data.text.trim().split("\n").pop()), "bad");
     $("log").textContent = data.text;
     lastError = data.text; reportLink();
   } else if (data.type === "done") {
@@ -759,7 +763,9 @@ function show(d) {
   $("log").textContent = d.log.trim().replace(/\/work\//g, "");
   $("took").textContent = `made in ${((performance.now() - started) / 1000).toFixed(1)} s`;
   $("results").hidden = false;
-  status("Done. Your sound, pictures and music are ready below.", "ready");
+  status(d.log.includes("origin: no repeat")
+    ? "Done. The origin lens found no steady repeat, so its picture is black. The music is made from your sound itself."
+    : "Done. Your sound, pictures and music are ready below.", "ready");
   $("results").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 refresh();

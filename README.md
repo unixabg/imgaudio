@@ -44,9 +44,12 @@ directly: `~/imgaudio/.venv/bin/python3 imgaudio.py ...`. To update later:
 imgaudio.py              image ↔ audio, with lens support
 notate.py                audio → musical notes + MIDI, in any tuning and instrument
 motion.py                video → sound of only what moves
+text.py                  text → what repeats in it, as a report, picture, and sound
 anomaly.py               recurrence plots + anomaly ranking
 render.py                runs the pipeline from a TOML recipe
 lenses/                  edges, fractal, phyllotaxis, reveal, spectral, _example
+motion_lenses/           euler, hidden, rhythm, _example (for motion.py)
+text_lenses/             same_all, same_pair, same_head, same_tail, mirror_pair, _example (for text.py)
 recipes/                 example.toml, recordings.toml, sweep.toml
 imgaudio-batch.sh        encode every frame
 imgaudio-diff-batch.sh   per-frame diffs + change_log.txt
@@ -448,6 +451,23 @@ python3 motion.py read wind.mp4 rhythm.wav --motion-lens rhythm
 
 To write your own, copy `motion_lenses/_example.py`; see
 `motion_lenses/README.md` for the contract.
+
+## From a text
+
+`text.py` reads a text with a **text lens** and writes a report, a picture, and
+a sound: each letter is a string, and the letters the lens found ring out.
+
+```bash
+python3 text.py read examples/beatitudes.txt b.wav                          # what all eight share
+python3 text.py read examples/beatitudes.txt b.wav --text-lens origin+cross # where two lenses agree
+python3 text.py read examples/beatitudes.txt b.wav --together               # all lines at once
+python3 text.py scan book.txt --lines 3 --least 8                           # find such passages
+python3 text.py lenses                                                      # what there is
+```
+
+Every report says how often scrambled copies of the same text do as well. A lens
+is named for what it does, `unit-relation-frame`, and `+` composes lenses. The
+convention, and how to add one, is in [text_lenses/README.md](text_lenses/README.md).
 
 ## From a night of radio
 
@@ -1132,6 +1152,12 @@ Decode them and the words come back:
 What travels is the shape of the writing, not speech. `examples/enkidu.py`
 keeps the text in the upper two thirds of the picture, because below about
 300 Hz the decoder resolves pitch too coarsely and letters smear.
+
+`examples/beatitudes.txt` is Matthew 5:3-10 in Greek, for `text.py`. The text is
+from the [SBL Greek New Testament](https://sblgnt.com), copyright 2010 Society of
+Biblical Literature and Logos Bible Software, used under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with its apparatus
+marks removed.
 
 ## Writing a lens
 

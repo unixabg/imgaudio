@@ -692,7 +692,7 @@ The twelve notes are spaced evenly around the colour wheel rather than at their
 true wavelength colours, which would put F#, G, and G# in one red.
 
 A sidecar still wins when `--color` finds one. The palette only means pitch
-while rows are pitches, so it suits `raw`, `edges`, `fractal`, and `reveal`; `spectral`
+while rows are pitches, so it suits `raw`, `edges`, `fractal`, `origin`, and `reveal`; `spectral`
 and `phyllotaxis` rearrange the picture. Encode reads brightness, so re-encode
 the grey picture rather than the coloured one.
 

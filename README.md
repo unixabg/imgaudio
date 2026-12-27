@@ -44,12 +44,13 @@ directly: `~/imgaudio/.venv/bin/python3 imgaudio.py ...`. To update later:
 imgaudio.py              image ↔ audio, with lens support
 notate.py                audio → musical notes + MIDI, in any tuning and instrument
 motion.py                video → sound of only what moves
-text.py                  text → what repeats in it, as a report, picture, and sound
+text.py                  text → what repeats in it: report, sound, picture, 3D figure
+textfigures.py           the figures text.py draws
 anomaly.py               recurrence plots + anomaly ranking
 render.py                runs the pipeline from a TOML recipe
 lenses/                  edges, fractal, origin, phyllotaxis, reveal, spectral, _example
 motion_lenses/           euler, hidden, origin, rhythm, _example (for motion.py)
-text_lenses/             same_all, same_pair, same_head, same_tail, mirror_pair, _example (for text.py)
+text_lenses/             same_all, same_pair, same_form, same_head, same_tail, mirror_pair, _example (for text.py)
 recipes/                 example.toml, recordings.toml, sweep.toml
 imgaudio-batch.sh        encode every frame
 imgaudio-diff-batch.sh   per-frame diffs + change_log.txt
@@ -454,20 +455,131 @@ To write your own, copy `motion_lenses/_example.py`; see
 
 ## From a text
 
-`text.py` reads a text with a **text lens** and writes a report, a picture, and
-a sound: each letter is a string, and the letters the lens found ring out.
+`text.py` reads a text, finds what repeats in it, and turns that into a report,
+a sound, a picture, or a figure to turn with your finger. Any language works.
+It needs `numpy`, `scipy`, `Pillow`, and `matplotlib` from [Setup](#setup).
+
+### Try it first
+
+Two examples come with the project: the Beatitudes in Greek
+(`examples/beatitudes.txt`) and the curses of Deuteronomy 27 in Hebrew
+(`examples/curses.txt`).
 
 ```bash
-python3 text.py read examples/beatitudes.txt b.wav                          # what all eight share
-python3 text.py read examples/beatitudes.txt b.wav --text-lens origin+cross # where two lenses agree
-python3 text.py read examples/beatitudes.txt b.wav --together               # all lines at once
-python3 text.py scan book.txt --lines 3 --least 8                           # find such passages
-python3 text.py lenses                                                      # what there is
+cd ~/imgaudio
+source .venv/bin/activate
+mkdir -p out
+python3 text.py read examples/beatitudes.txt out/b.wav
 ```
 
-Every report says how often scrambled copies of the same text do as well. A lens
-is named for what it does, `unit-relation-frame`, and `+` composes lenses. The
-convention, and how to add one, is in [text_lenses/README.md](text_lenses/README.md).
+It prints a report, and writes it to `out/b.txt` beside the sound (`b.wav`) and
+its picture (`b.png`):
+
+```
+[letter-same-all]
+marked: 31% of the letters
+scrambled letters: 0.0% on average; 0 of 200 scrambles marked as much
+   10 letters  x8   ΜΑΚΑΡΙΟΙΟΙ
+    6 letters  x8   ΟΤΙΑΥΤ
+```
+
+All eight lines share two pieces, "blessed are the" and "for they". The third line
+is the check: the same letters in a random order never did as well. In the sound,
+each letter is a string of a lyre; the shared pieces ring and the rest is soft.
+
+### Step 1: get a text
+
+Fetch a passage or a whole book of the Bible in its first language:
+
+```bash
+python3 text.py get "Deut 27:15-26" out/curses.txt    # Hebrew
+python3 text.py get "Matt 5-7" out/sermon.txt         # Greek
+python3 text.py get "Ps 119" out/ps119.txt            # one chapter
+python3 text.py get Luke out/luke.txt                 # one book
+```
+
+A wrong name lists the right ones. Or write your own file, in any language: plain
+text (UTF-8), **one saying to a line**. A line may begin with a name and a tab,
+which reports then use. Capitals, accents, vowel points, punctuation, and spaces
+don't count, and a Hebrew final letter counts as the ordinary one.
+
+### Step 2: search a book
+
+`scan` slides a window along a book and lists the passages where a lens finds
+something. `--lines` is how many verses in a row, `--least` the shortest piece.
+
+```bash
+python3 text.py scan out/luke.txt --lines 3 --least 8
+python3 text.py scan out/ps119.txt --lines 8 --step 8 --text-lens acrostic
+python3 text.py get Deut out/deut.txt
+python3 text.py scan out/deut.txt --lines 8 --text-lens litany
+```
+
+The last finds one passage, the curses: `litany` looks for a shared opening with
+another shared piece after it. `python3 text.py lenses` lists the lenses.
+
+### Step 3: draw it
+
+**The weave** lays the text against itself. Each streak is a phrase meeting its
+own repeat, and the pieces that all lines share are in colour.
+
+```bash
+python3 text.py weave examples/beatitudes.txt out/weave.png
+python3 text.py weave examples/beatitudes.txt out/weave.png --mirror   # and what repeats backward
+```
+
+**The planes** are one web page. Open `out/planes.html` in any browser, or send it
+to a phone; it needs no connection. Drag to turn it, and tap a line to name it.
+
+```bash
+python3 text.py planes examples/beatitudes.txt out/planes.html
+```
+
+How to read it: every line is a plane, and all of them meet at the white line, the
+pieces they share. Reading goes from top to bottom. Where a line has its own words
+it leaves the center, each letter as far out as its place in the alphabet. A line
+that ends early has a plane that ends early.
+
+### Two texts at once
+
+`--with` adds a second text, in any language. The first shared piece of one is
+lined up with the first of the other, and so on, so both need the same number of
+pieces. You choose them with `--center` and `--center-with`, separated by commas.
+When one line is worded differently, add its wording after a bar:
+
+```bash
+python3 text.py planes examples/beatitudes.txt out/both.html \
+  --with examples/curses.txt \
+  --center "Μακάριοι οἱ,ὅτι αὐτ" \
+  --center-with "ארור,ואמר כל העם אמן|וענו כל העם ואמרו אמן" \
+  --label "Blessings, Matthew 5" --label-with "Curses, Deuteronomy 27"
+```
+
+`weave` takes the same options and puts the two side by side.
+
+### What comes from the text, and what from the drawing
+
+- **From the text:** which pieces are shared, their order, and where lines end.
+- **From the drawing:** the even spacing of the planes, how far out a letter
+  stands, and one height for each stretch in every line (the average number of
+  letters), so that the shared pieces meet.
+- **From you:** with `--with`, which pieces of the two texts belong together. The
+  tool does not find that, and lining them up does not show that they are related.
+- Longer shared pieces and more verses in a row are rarer by chance, but
+  scrambled text is an easy test to beat. Compare with other passages (`scan`).
+
+### If something goes wrong
+
+| it says | do this |
+|---|---|
+| these lines share no piece to use as a center | lower `--least`, or name pieces with `--center` |
+| line '...' does not hold every center piece | give that line's wording after a bar, as above |
+| both texts need the same number of center pieces | give as many pieces in `--center-with` as in `--center` |
+| could not fetch ... | check the connection, or use a file of your own |
+| too long to weave | keep each text under about 6,000 letters |
+
+How lenses are named, composed, and tested, and how to add one, is in
+[text_lenses/README.md](text_lenses/README.md).
 
 ## From a night of radio
 
@@ -1166,7 +1278,9 @@ keeps the text in the upper two thirds of the picture, because below about
 from the [SBL Greek New Testament](https://sblgnt.com), copyright 2010 Society of
 Biblical Literature and Logos Bible Software, used under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), with its apparatus
-marks removed.
+marks removed. `examples/curses.txt` is Deuteronomy 27:15-26 in Hebrew, from the
+Westminster Leningrad Codex (public domain) by way of the
+[Open Scriptures Hebrew Bible](https://github.com/openscriptures/morphhb).
 
 ## Writing a lens
 

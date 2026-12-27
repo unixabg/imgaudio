@@ -10,12 +10,26 @@ text.py — read a text with a text lens, and hear what the lens found.
   scan      a whole book: slides a window of --lines lines along it and lists
             the passages where the lens finds something. Nothing to hear.
 
+  get       fetch a passage or a whole book of the Bible in Hebrew or Greek and
+            write it in the form the other commands read.
+
+  weave     the text laid against itself, as a picture: every repeat a thread,
+            the pieces all lines share in colour. --with puts a second text beside it.
+
+  planes    a web page to turn with a finger: every line a plane, and the pieces
+            they share the centre they all pass through. --with adds a second text.
+
   lenses    list the lenses and their nicknames.
 
   python3 text.py read beatitudes.txt b.wav                        # letter-same-all, "origin"
   python3 text.py read beatitudes.txt b.wav --text-lens weave,cross   # each on its own
   python3 text.py read beatitudes.txt b.wav --text-lens origin+cross  # only where both agree
-  python3 text.py scan Matt.txt --lines 3 --least 8
+  python3 text.py get "Deut 27:15-26" curses.txt
+  python3 text.py get Matt matthew.txt
+  python3 text.py scan matthew.txt --lines 3 --least 8
+  python3 text.py scan matthew.txt --lines 4 --text-lens litany    # an opening and a reply
+  python3 text.py weave beatitudes.txt weave.png
+  python3 text.py planes beatitudes.txt planes.html
 
 Input is UTF-8 text. A line may start with a label and a tab ("Matt 5:3<TAB>...").
 Accents, vowel points, punctuation and case are dropped; Hebrew final letters
@@ -38,10 +52,10 @@ HERE = Path(__file__).resolve().parent
 UNITS = {"letter": "single letters", "word": "whole words"}
 RELATIONS = {"same": "repeats forward", "mirror": "repeats backward"}
 FRAMES = {"all": "in every line", "pair": "in any two places", "head": "at the start of every line",
-          "tail": "at the end of every line"}
+          "tail": "at the end of every line", "form": "at the start of every line and again further in"}
 NICKNAMES = {"origin": "letter-same-all", "weave": "letter-same-pair",
              "cross": "letter-mirror-pair", "acrostic": "letter-same-head",
-             "refrain": "word-same-tail"}
+             "refrain": "word-same-tail", "litany": "letter-same-form"}
 
 ALPHABETS = ["ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ", "אבגדהוזחטיכלמנסעפצקרשת", "ABCDEFGHIJKLMNOPQRSTUVWXYZ"]
 FINALS = str.maketrans("ךםןףץ", "כמנפצ")
@@ -76,18 +90,25 @@ def full_name(name, lenses):
 # ---------------------------------------------------------------------------
 # Text
 # ---------------------------------------------------------------------------
+def plain(body):
+    """a string -> its words in plain capital letters"""
+    body = unicodedata.normalize("NFD", body.replace("־", " "))
+    # marks go before upper(): it would turn a Greek iota subscript into a letter
+    body = "".join(c for c in body if not unicodedata.combining(c)).upper().translate(FINALS)
+    words = ["".join(c for c in w if c.isalpha()) for w in body.split()]
+    return [w for w in words if w]
+
+
 def load_text(path):
     """[(label, [word, ...]), ...] in plain capital letters"""
+    if not Path(path).is_file():
+        sys.exit(f"{path}: no such file")
     out = []
     for i, raw in enumerate(Path(path).read_text(encoding="utf-8-sig").splitlines(), 1):
         label, tab, body = raw.partition("\t")
         if not tab:
             label, body = str(i), raw
-        body = unicodedata.normalize("NFD", body.replace("־", " "))
-        # marks go before upper(): it would turn a Greek iota subscript into a letter
-        body = "".join(c for c in body if not unicodedata.combining(c)).upper().translate(FINALS)
-        words = ["".join(c for c in w if c.isalpha()) for w in body.split()]
-        words = [w for w in words if w]
+        words = plain(body)
         if words and (tab or raw.strip()):
             out.append((label.strip(), words))
     if not out:
@@ -222,6 +243,111 @@ def sound(text, marks, alpha, args, path):
 
 
 # ---------------------------------------------------------------------------
+# Fetching a text
+# ---------------------------------------------------------------------------
+HEBREW = ("https://raw.githubusercontent.com/openscriptures/morphhb/master/wlc/{}.xml",
+          "Gen Exod Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song "
+          "Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal".split(),
+          "Westminster Leningrad Codex, public domain, from the Open Scriptures Hebrew Bible")
+GREEK = ("https://raw.githubusercontent.com/LogosBible/SBLGNT/master/data/sblgnt/text/{}.txt",
+         "Matt Mark Luke John Acts Rom 1Cor 2Cor Gal Eph Phil Col 1Thess 2Thess 1Tim 2Tim Titus Phlm Heb Jas "
+         "1Pet 2Pet 1John 2John 3John Jude Rev".split(),
+         "SBL Greek New Testament, copyright 2010 Society of Biblical Literature and Logos Bible Software, CC BY 4.0")
+
+
+def parse_passage(text):
+    """'Deut 27:15-26', 'Matt 5-7', 'Matt 5:1-6:4', 'Ps 119', 'Ruth' -> book, (chapter, verse) from, to"""
+    import re
+    end = 999
+    m = re.fullmatch(r"\s*(\w+)(?:\s+(\d+)(?::(\d+))?(?:\s*[-–]\s*(?:(\d+):)?(\d+))?)?\s*", text)
+    if not m:
+        sys.exit(f"can't read '{text}'. Try: \"Deut 27:15-26\", \"Matt 5-7\", \"Ps 119\", or \"Ruth\"")
+    book, c, v, c2, last = m.groups()
+    if not c:
+        return book, (0, 0), (end, end)
+    c = int(c)
+    if v:
+        to = (int(c2 or c), int(last or v))
+    elif c2:
+        to = (int(c2), int(last))
+    else:
+        to = (int(last or c), end)
+    return book, (c, int(v or 0)), to
+
+
+def cmd_get(args, lenses):
+    import urllib.request
+    import xml.etree.ElementTree as ET
+    book, a, b = parse_passage(args.passage)
+    known = {x.lower(): (x, src) for src in (HEBREW, GREEK) for x in src[1]}
+    if book.lower() not in known:
+        sys.exit(f"unknown book '{book}'. Hebrew: {' '.join(HEBREW[1])}\nGreek: {' '.join(GREEK[1])}")
+    book, (url, _, credit) = known[book.lower()]
+    try:
+        with urllib.request.urlopen(url.format(book), timeout=60) as r:
+            raw = r.read().decode("utf-8")
+    except OSError as e:
+        sys.exit(f"could not fetch {url.format(book)}: {e}")
+    rows = []
+    if credit is HEBREW[2]:
+        ns = "{http://www.bibletechnologies.net/2003/OSIS/namespace}"
+        for v in ET.fromstring(raw).iter(ns + "verse"):
+            aside = {id(w) for n in v.iter(ns + "note") for w in n.iter(ns + "w")}      # words in the margin
+            _, ch, vs = v.get("osisID").split(".")
+            rows.append(((int(ch), int(vs)), " ".join("".join(w.itertext()).replace("/", "")
+                                                      for w in v.iter(ns + "w") if id(w) not in aside)))
+    else:
+        for line in raw.splitlines():
+            label, tab, body = line.partition("\t")
+            if tab:
+                ch, vs = label.rsplit(" ", 1)[1].split(":")
+                rows.append(((int(ch), int(vs)), "".join(c for c in body if not "⸀" <= c <= "⸅").strip()))
+    rows = [(at, body) for at, body in rows if a <= at <= b]
+    if not rows:
+        sys.exit(f"{args.passage}: no such verses in {book}")
+    Path(args.output).write_text("".join(f"{book} {ch}:{vs}\t{body}\n" for (ch, vs), body in rows), encoding="utf-8")
+    print(f"wrote {args.output}: {len(rows)} verses\n  {credit}")
+
+
+# ---------------------------------------------------------------------------
+# Figures
+# ---------------------------------------------------------------------------
+def panel(path, label, centre, args, lenses):
+    import textfigures
+    data = load_text(path)
+    labels = [d[0] for d in data]; lines = ["".join(d[1]) for d in data]
+    if len(lines) < 2:
+        sys.exit(f"{path}: a figure needs at least two lines")
+    if centre:
+        pieces = [["".join(plain(alt)) for alt in piece.split("|")] for piece in centre.split(",")]
+        if not all(alt for piece in pieces for alt in piece):
+            sys.exit("--center has an empty piece")
+        names = [piece.split("|")[0].strip() for piece in centre.split(",")]
+        spots = textfigures.given_centre(lines, labels, pieces)
+    else:
+        names, spots = textfigures.found_centre(lines, lenses["same-all"].shared, args.least or 3)
+        print(f"  {path}: the center is {', '.join(names)}")
+    return dict(label=label or Path(path).stem, labels=labels, lines=lines, spots=spots, names=names,
+                alphabet=alphabet_of([d[1] for d in data]))
+
+
+def cmd_figure(args, lenses):
+    import textfigures
+    if not args.other and (args.center_with or args.label_with):
+        sys.exit("--center-with and --label-with describe the text given by --with")
+    panels = [panel(args.text, args.label, args.center, args, lenses)]
+    if args.other:
+        panels.append(panel(args.other, args.label_with, args.center_with, args, lenses))
+    if args.cmd == "weave":
+        if max(sum(map(len, p["lines"])) for p in panels) > 6000:
+            sys.exit("too long to weave: keep each text under about 6,000 letters")
+        textfigures.weave(panels, args.output, args.thread, args.mirror)
+    else:
+        textfigures.planes(panels, args.output, args.title or " and ".join(p["label"] for p in panels))
+    print(f"wrote {args.output}")
+
+
+# ---------------------------------------------------------------------------
 # Commands
 # ---------------------------------------------------------------------------
 def cmd_read(args, lenses):
@@ -293,9 +419,29 @@ def main(argv=None):
         q.add_argument("--least", type=int, default=None, help="shortest piece to report (default: the lens's own)")
         q.add_argument("--text-params", dest="params", type=pairs, default={}, help="key=val,key=val for the lens")
         q.add_argument("--show", type=int, default=12, help="findings to list")
+    q = sub.add_parser("get", formatter_class=F)
+    q.add_argument("passage", help='such as "Deut 27:15-26", "Matt 5-7", "Ps 119", or a whole book, "Ruth"')
+    q.add_argument("output", help="text file to write")
+    for cmd in ("weave", "planes"):
+        q = sub.add_parser(cmd, formatter_class=F)
+        q.add_argument("text", help="UTF-8 text, one saying or verse to a line")
+        q.add_argument("output", help="PNG to write" if cmd == "weave" else "HTML page to write")
+        q.add_argument("--with", dest="other", metavar="TEXT", help="a second text, in any language")
+        q.add_argument("--center", help='the pieces at the center, in order: "piece one,piece two"; a line worded '
+                       'differently is covered by "piece|other wording" (default: found with the origin lens)')
+        q.add_argument("--center-with", help="the same for the second text")
+        q.add_argument("--label", help="name to show (default: the file's)")
+        q.add_argument("--label-with", help="the same for the second text")
+        q.add_argument("--least", type=int, default=None, help="shortest piece to find for the center (default: 3)")
+        if cmd == "weave":
+            q.add_argument("--thread", type=int, default=5, help="shortest repeat to draw, in letters")
+            q.add_argument("--mirror", action="store_true", help="also draw what repeats backward")
+        else:
+            q.add_argument("--title", help="heading of the page")
     sub.add_parser("lenses")
     args = p.parse_args(argv)
-    {"read": cmd_read, "scan": cmd_scan, "lenses": cmd_lenses}[args.cmd](args, load_lenses())
+    {"read": cmd_read, "scan": cmd_scan, "get": cmd_get, "weave": cmd_figure,
+     "planes": cmd_figure, "lenses": cmd_lenses}[args.cmd](args, load_lenses())
 
 
 if __name__ == "__main__":

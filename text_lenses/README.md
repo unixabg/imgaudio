@@ -39,6 +39,19 @@ A nickname is short for one full name. Reports always print the full name.
 | `acrostic` | `letter-same-head` | an alphabet psalm |
 | `refrain` | `word-same-tail` | the line everyone sings back |
 
+### The same idea in pictures and video
+
+`origin` is also a lens in `lenses/` and `motion_lenses/`. Only the unit changes:
+
+| tool | full name | the planes | the origin |
+|---|---|---|---|
+| `text.py` | `letter-same-all` | the lines | the words they all share |
+| `imgaudio.py` | `patch-same-all` | the repeats in a picture | what every repeat has |
+| `motion.py` | `frame-same-all` | the frames of a video | the scene with nothing happening |
+
+In text it marks what is **shared**. In pictures and video it shows what
+**leaves**, because there the shared part is usually the background.
+
 ### Composing
 
 | written | means |

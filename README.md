@@ -47,8 +47,8 @@ motion.py                video → sound of only what moves
 text.py                  text → what repeats in it, as a report, picture, and sound
 anomaly.py               recurrence plots + anomaly ranking
 render.py                runs the pipeline from a TOML recipe
-lenses/                  edges, fractal, phyllotaxis, reveal, spectral, _example
-motion_lenses/           euler, hidden, rhythm, _example (for motion.py)
+lenses/                  edges, fractal, origin, phyllotaxis, reveal, spectral, _example
+motion_lenses/           euler, hidden, origin, rhythm, _example (for motion.py)
 text_lenses/             same_all, same_pair, same_head, same_tail, mirror_pair, _example (for text.py)
 recipes/                 example.toml, recordings.toml, sweep.toml
 imgaudio-batch.sh        encode every frame
@@ -504,9 +504,18 @@ python3 imgaudio.py --lens reveal decode recording.wav look.png
 |---|---|
 | `edges` | contours (retinal lateral inhibition) |
 | `fractal` | texture roughness — natural vs man-made |
+| `origin` | what every repeat in the picture shares, and what stands apart from it; silent when nothing repeats |
 | `phyllotaxis` | golden-angle spiral read order, center-out |
 | `reveal` | what is unusual for its pitch — steady sound fades, rare events light up |
 | `spectral` | 2D FFT — spatial frequency and orientation |
+
+`origin` slides the picture over itself to find the step at which it repeats,
+checks that step separately on each half, and compares every place with the same
+place in the repeats around it. `--lens-params show=shared` draws what they have
+in common instead. On test photographs it found the repeats in a brick wall, a
+chessboard, and a tray of coins, and none in grass, gravel, a cat, or 60 pictures
+of noise. A flaw added to the wall was its brightest spot. It expects an even
+step, so a wall seen at an angle also lights up along its mortar lines.
 
 `spectral` has four modes via `--lens-params mode=...`:
 

@@ -45,3 +45,4 @@ _site/
 
 # Example clips are source files, not outputs.
 !examples/*.wav
+!examples/voices/*.wav

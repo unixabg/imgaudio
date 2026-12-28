@@ -46,6 +46,7 @@ notate.py                audio → musical notes + MIDI, in any tuning and instr
 motion.py                video → sound of only what moves
 text.py                  text → what repeats in it: report, sound, picture, 3D figure
 textfigures.py           the figures text.py draws
+overlay.py               recordings laid over each other: what they share, as sound and as a tune
 anomaly.py               recurrence plots + anomaly ranking
 render.py                runs the pipeline from a TOML recipe
 lenses/                  edges, fractal, origin, phyllotaxis, reveal, spectral, _example
@@ -56,7 +57,7 @@ imgaudio-batch.sh        encode every frame
 imgaudio-diff-batch.sh   per-frame diffs + change_log.txt
 lens_recursion.sh        feed an image through lenses N times
 knobs.sh                 sweep anomaly.py settings on one file
-examples/                demos, test clips, and ancient music (see Examples)
+examples/                demos, test clips, voices, and ancient music (see Examples)
 csi/                     tools for Wi-Fi sensing data: ribbon.py and subcarriers.py
 web/                     the browser version (see The web page)
 VERSION                  release number shown on the web page
@@ -581,6 +582,100 @@ python3 text.py planes examples/beatitudes.txt out/both.html \
 
 How lenses are named, composed, and tested, and how to add one, is in
 [text_lenses/README.md](text_lenses/README.md).
+
+## Recordings laid over each other
+
+`overlay.py` lays two or more recordings on top of each other and plays only
+what they share. It works on any sound: voices, birds, engines, music.
+
+### Try it first
+
+One verse, Matthew 5:3, read in Greek, Hebrew, and English:
+
+```bash
+python3 overlay.py examples/voices/matt-5-3-*.wav -o out/verse --at pause
+```
+
+It takes a few seconds and writes:
+
+| File | What it is |
+|---|---|
+| `out/verse.png` | each recording in its own colour, then what all of them share, then the tune |
+| `out/verse-together.wav` | all of them at once |
+| `out/verse-shared.wav` | only what is in every one of them, where it falls |
+| `out/verse-joined.wav` | the same with the dead spots cut out |
+| `out/verse-tune.wav` | that, as notes on the lyre |
+| `out/verse.txt` | how much they share |
+
+### Use your own recordings
+
+It reads WAV files. Convert anything else first:
+
+```bash
+ffmpeg -i phone.m4a phone.wav
+python3 overlay.py phone.wav other.wav -o out/mine
+```
+
+Silence at the ends is trimmed, and the recordings are stretched to one length.
+Their pitch does not change. Short ones work best, up to about a minute.
+
+### Line them up
+
+| Use | When |
+|---|---|
+| nothing | the same thing said or played, start to finish |
+| `--at pause` | each has one clear pause in the middle, as when a verse has two halves |
+| `--at 2.1,1.3,1.9` | you know when the same moment comes in each, in seconds |
+| `--as-is` | the timing itself matters, so nothing may be stretched |
+
+### Is it special? Compare it
+
+**Any two recordings share something.** The same voice, or a pause in the same
+place, is enough. So give it ordinary recordings of the same kind:
+
+```bash
+python3 overlay.py examples/voices/matt-5-3-*.wav -o out/verse --at pause \
+  --compare examples/voices/plain-*.wav
+```
+
+`plain-*.wav` are everyday sentences ("Call me after lunch, or send a short
+note."). Each is swapped in for each of yours, and the report counts how many
+did as well. Here the verse shares 15%, and in place of the Greek all 8
+everyday sentences did as well or better. The verse means the same in all three
+languages, but that does not make it sound the same.
+
+Choose ordinary recordings as close to yours as you can: the same voice, the same
+language, the same microphone, about the same length. About 20 is a fair number.
+
+### Change the music
+
+```bash
+python3 overlay.py a.wav b.wav -o out/mine --voice reed --scale kitmum --root A2 --beat 0.4 --midi
+```
+
+`--beat` is the speed: seconds for each step. `--step` is how much of the shared
+sound makes one step; smaller follows it more closely. `--low` and `--high` set the
+pitches it listens to. See [Instruments](#instruments) and
+[Tuning systems](#tuning-systems).
+
+The order of the notes and their rough pitches come from the recordings. The
+instrument, the tuning, and the speed are your choice. With voices, expect fifths
+and fourths: every voice has them between its own overtones, whatever it says.
+
+As a check, 40 random tunes of 7 notes were each hidden under other, higher notes
+in three recordings. All 280 notes came back. Those were clean tones; speech and
+noisy recordings are harder.
+
+### If something goes wrong
+
+- **"no pause found inside"**: give the times yourself, with `--at 2.1,1.3`.
+- **"Nothing is left that all of them share"**: that is a real answer. Fewer
+  recordings, or a better `--at`, may leave more.
+- **"would write over"**: the name after `-o` would replace one of your
+  recordings. Choose another.
+
+The sample voices were made with the eSpeak NG speech synthesizer. The Greek uses a
+reconstructed ancient accent; the Hebrew is a translation, in a modern one.
 
 ## From a night of radio
 

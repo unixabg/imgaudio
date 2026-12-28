@@ -363,8 +363,11 @@ def cmd_read(args, lenses):
     base = Path(args.output).with_suffix("")
     alpha = alphabet_of(text)
     picture(text, top, alpha, f"{base}.png"); sound(text, top, alpha, args, f"{base}.wav")
-    Path(f"{base}.txt").write_text("\n".join(out), encoding="utf-8")
-    print("\n".join(out)); print(f"wrote {base}.txt, {base}.png, {base}.wav")
+    note = Path(f"{base}.txt")
+    if note.exists() and note.resolve() == Path(args.text).resolve():      # never write over the text itself
+        note = Path(f"{base}-report.txt")
+    note.write_text("\n".join(out), encoding="utf-8")
+    print("\n".join(out)); print(f"wrote {note}, {base}.png, {base}.wav")
 
 
 def cmd_scan(args, lenses):

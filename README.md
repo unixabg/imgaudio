@@ -473,7 +473,8 @@ python3 text.py read examples/beatitudes.txt out/b.wav
 ```
 
 It prints a report, and writes it to `out/b.txt` beside the sound (`b.wav`) and
-its picture (`b.png`):
+its picture (`b.png`). If the sound has the same name as your text, the report is
+called `b-report.txt`, so your text is safe:
 
 ```
 [letter-same-all]
